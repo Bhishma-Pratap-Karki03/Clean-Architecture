@@ -1,4 +1,7 @@
+using CleanArchitecture.Domain.Entities;
 using CleanArchitecture.Infrastructure;
+using CleanArchitecture.Infrastructure.Data;
+using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -14,7 +17,19 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseAuthentication();
 app.UseAuthorization();
+
 app.MapControllers();
+
+using (var scope = app.Services.CreateScope())
+{
+    var services = scope.ServiceProvider;
+    var roleManager = services.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
+    var userManager = services.GetRequiredService<UserManager<User>>();
+
+    await DbSeeder.SeedRolesAsync(roleManager);
+    await DbSeeder.SeedAdminAsync(userManager);
+}
 
 app.Run();

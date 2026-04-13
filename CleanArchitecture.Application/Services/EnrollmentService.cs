@@ -8,8 +8,8 @@ public class EnrollmentService(IEnrollmentRepository repository) : IEnrollmentSe
 {
     public async Task<IEnumerable<EnrollmentDto>> GetAllAsync()
     {
-        var enrollments = await repository.FindAllAsync();
-        return enrollments.Select(MapToDto);
+        var enrollments = await repository.GetAllWithDetailsAsync();
+        return enrollments.Select(MapToDto).ToList();
     }
 
     public async Task<IEnumerable<EnrollmentDto>> GetByStudentIdAsync(int studentId)
@@ -51,12 +51,13 @@ public class EnrollmentService(IEnrollmentRepository repository) : IEnrollmentSe
         return true;
     }
 
+
     private static EnrollmentDto MapToDto(StudentCourse sc) => new()
     {
         StudentId = sc.StudentId,
-        StudentName = sc.Student.Name,
+        StudentName = sc.Student?.Name ?? "Unknown Name",
         CourseId = sc.CourseId,
-        CourseName = sc.Course.CourseName,
+        CourseName = sc.Course?.CourseName ?? "CourseNa",
         EnrollmentDate = sc.EnrollmentDate,
         Status = sc.Status
     };

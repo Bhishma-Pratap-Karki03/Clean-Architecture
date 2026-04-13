@@ -25,4 +25,10 @@ public class EnrollmentRepository(AppDbContext context)
             .Include(sc => sc.Student)
             .Include(sc => sc.Course)
             .ToListAsync();
+
+    public async Task<IEnumerable<StudentCourse>> GetAllWithDetailsAsync() =>
+    await FindAll()
+        .Include(sc => sc.Student)
+        .Include(sc => sc.Course)
+        .ToListAsync();
 }
